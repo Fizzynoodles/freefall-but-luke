@@ -149,6 +149,9 @@ def main(argv=None) -> int:
         except Exception as exc:
             print(f"{spec}: skipped ({type(exc).__name__}: {exc})", file=sys.stderr)
             continue
+        if all(r["error"] for r in rows):
+            print(f"{spec}: skipped (every call failed with {rows[0]['error']}; is the key set?)", file=sys.stderr)
+            continue
         s = summarize(rows, args.threshold, min_confs)
         report["deciders"][spec] = {"summary": s, "rows": rows}
         print(

@@ -976,6 +976,7 @@ async def _run_async(args, cfg: Config) -> int:
     gate = SafetyGate(
         decider,
         threshold=cfg.risk_threshold,
+        min_confidence=cfg.risk_min_confidence,
         timeout_s=cfg.risk_timeout_s,
         mode=cfg.risk_check,
         confirm=terminal_confirm,

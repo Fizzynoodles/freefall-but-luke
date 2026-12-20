@@ -92,6 +92,7 @@ CWD_CONFIG_UNTRUSTED = frozenset(
         "allowed_deciders",
         "risk_check",
         "risk_threshold",
+        "risk_min_confidence",
         "risk_timeout_s",
         "risk_fast_path",
         "confirmations",
@@ -212,6 +213,9 @@ class Config:
 
     # safety
     risk_threshold: float = 0.6  # normalized 0..1; at or above needs confirmation
+    # A decider that reports confidence (Jev, Gemini/OpenAI Decisions) and is
+    # less sure than this on a risk answer makes the gate ask. 0 = off.
+    risk_min_confidence: float = 0.0
     risk_timeout_s: float = 2.5
     risk_check: str = "mutating"  # "mutating" | "off"
     # First tier of the risk check: `press #N` on, or `type #N` of one plain

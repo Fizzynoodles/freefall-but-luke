@@ -128,6 +128,7 @@ class WireGate(SafetyGate):
             live=live,
             confirm=self.ask,
             threshold=cfg.risk_threshold,
+            min_confidence=cfg.risk_min_confidence,
             timeout_s=cfg.risk_timeout_s,
             # risk_check = "off" only applies to dry runs. In background and
             # drive mode, sends, deletes, purchases, payments and credentials

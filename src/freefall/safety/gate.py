@@ -1860,6 +1860,7 @@ class SafetyGate:
         decider: Decider | None = None,
         *,
         threshold: float = 0.6,
+        min_confidence: float = 0.0,
         timeout_s: float = 2.5,
         mode: str = "mutating",
         levels: int = 5,
@@ -1875,6 +1876,7 @@ class SafetyGate:
         self.decider = decider
         self.fallback = LocalDecider()
         self.threshold = threshold
+        self.min_confidence = min_confidence
         self.timeout_s = timeout_s
         self.mode = mode
         self.levels = levels
@@ -2137,6 +2139,12 @@ class SafetyGate:
             if score is None:
                 problem = "no risk answer" if a is None else f"unusable risk score {a.score!r}"
                 backend = f"{backend} (decider returned {problem})"
+            conf = getattr(a, "confidence", None)
+            if score is not None and self.min_confidence > 0 and conf is not None and conf < self.min_confidence:
+                # The decider is unsure about its own risk answer: ask rather
+                # than trust a low-confidence "safe".
+                score = max(score, 1.0)
+                backend = f"{backend} (low confidence {conf:.2f} < {self.min_confidence:g})"
             if score is None or not getattr(self.decider, "text_only", False):
                 ms = (time.perf_counter() - t0) * 1000
                 return score, ms, backend
